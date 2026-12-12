@@ -1,8 +1,8 @@
-import RoppoLean.Theory
+import RoppoLean.Lists
 
 /-! TSV を標準入力から一資料ずつ型検査し、完了後に件数を表示する。 -/
 
-open RoppoLean.Corpus RoppoLean.Theory
+open RoppoLean.Corpus RoppoLean.Theory RoppoLean.Lists
 
 private structure Counts where
   documents : Nat := 0
@@ -10,13 +10,20 @@ private structure Counts where
   clauses : Nat := 0
   formulas : Nat := 0
   decided : Nat := 0
+  groups : Nat := 0
+  linked : Nat := 0
+  detached : Nat := 0
+  suggestions : Nat := 0
 
 private def Counts.add (c : Counts) (d : Document) : Counts :=
   let xs := entries d
   let decided := !xs.isEmpty && (value xs (fun _ _ => none)).isSome
+  let lists := index d
   ⟨c.documents + 1, c.lines + d.lines.size,
     d.lines.foldl (fun n l => n + l.clauses.size) c.clauses, c.formulas + xs.length,
-    c.decided + (if decided then 1 else 0)⟩
+    c.decided + (if decided then 1 else 0), c.groups + lists.groups.length,
+    lists.groups.foldl (fun n g => n + g.items.length) c.linked, c.detached + lists.detached.length,
+    c.suggestions + (lists.groups.filter (·.suggestion.isSome)).length⟩
 
 private def display (d : Document) : IO Unit := do
   IO.println s!"{d.lawId}  {d.file}  {d.oid}  {repr d.kind}"
@@ -32,6 +39,11 @@ private def display (d : Document) : IO Unit := do
 
   for e in entries d do
     IO.println s!"L{e.place.line} [{e.place.start},{e.place.stop}) {repr e.body.formula}"
+
+  let lists := index d
+  for g in lists.groups do
+    IO.println s!"parent={g.parent} items={g.items} suggestion={repr g.suggestion}"
+  if !lists.detached.isEmpty then IO.println s!"detached={lists.detached}"
 
 private def inspectInput (single : Bool) : IO Unit := do
   let input ← IO.getStdin
@@ -67,6 +79,7 @@ private def inspectInput (single : Bool) : IO Unit := do
     if single then display doc
     counts := counts.add doc
   IO.println s!"documents={counts.documents} lines={counts.lines} clauses={counts.clauses} formulas={counts.formulas} decidedWithoutEvidence={counts.decided}"
+  IO.println s!"groups={counts.groups} linked={counts.linked} detached={counts.detached} suggestions={counts.suggestions}"
 
 def main (args : List String) : IO UInt32 := do
   try

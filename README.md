@@ -1,10 +1,10 @@
 # Roppo Lean ｜ 六法と日本の法令を Lean 4 で検証する
 
-[条文と定理の対応](ARTICLES.md) · [全法令の索引](data/laws.tsv) · [全件の集計](data/corpus.json) · [出典と再現手順](SOURCES.md)
+[条文と定理の対応](ARTICLES.md) · [全法令の索引](data/laws.tsv) · [法令ごとの進捗](data/coverage.tsv) · [全件の集計](data/corpus.json) · [出典と再現手順](SOURCES.md)
 
 [lexifina/japan-law の固定版](https://github.com/lexifina/japan-law/tree/b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d) の **8,999法令に含まれる全446,357資料** を、原文と位置情報を保ったまま Lean 4 で読める構造に変換しました。任意の収録条文について、適用条件・例外・効果の候補を調べ、Lean の命題と検証用コードを出力できます。
 
-**日本国憲法の全103条を含む13法令・189条** には、条文ごとに選んだ要件の定義と **228定理** があります。全条文の法的意味の形式化は途中です。以下では、全件の機械処理と個別の証明を区別しています。
+**日本国憲法の全103条を含む13法令・192条** には、条文ごとに選んだ要件の定義と **243定理** があります。全条文の法的意味の形式化は途中です。以下では、全件の機械処理と個別の証明を区別しています。
 
 ## 条文を開く
 
@@ -44,6 +44,18 @@ lake env lean /tmp/Article715.lean
 
 各候補の適用には `scope`（その事案に適用できること）の明示的な確認が必要です。[三値論理](RoppoLean/Norm.lean)で真・偽・不明を区別し、未解決の命題が一つでも残る場合に文書全体を充足と判定できないことを証明しています。全資料を事実の入力なしで評価した結果、充足・不充足が確定したものは0件でした。
 
+### 号や細目をまとめて検討する
+
+未分類783,627か所のうち675,628か所は「一」「二」「イ」などの列挙項目に属します。親の文と合わせて検討できるように、[全701,367行の列挙項目](RoppoLean/Lists.lean)のうち694,671行を166,565組にまとめました。残る6,696行は親が未特定です。元の未分類件数には変更を加えていません。
+
+```sh
+python3 tools/provision.py 民法 --article 37 --tsv | .lake/build/bin/roppo --show
+```
+
+この例で親の3行目に対応するのは5・7・9・11・13・15行目です。結合方法の候補は `allOf` です。個別の[民法37条のモデル](RoppoLean/Rules/ListedActs.lean)では、第5号の存続期間が必要となる条件を分けています。各号の適用範囲や例外の確認が必要です。
+
+[列挙の評価](RoppoLean/Enumeration.lean)では、全項目が条件を満たすか、一つでも該当するか、どれにも該当しないかを三値で判定できます。結論を決めた一つの項目があれば `witness?` で原文の行番号を取り出せます。文言から結合方法を提案できたのは11,163組です。`Group.check` には確認した読み方を渡します。提案をそのまま自動適用することはありません。
+
 ## 個別の証明例
 
 たとえば、憲法改正の発議に必要な賛成数を両院合計で判定すると、どんな誤りが起きるでしょうか。両院の総議員をそれぞれ6人と仮定し、一方で6人、もう一方で2人が賛成すれば、合計は12人中8人です。それでも後者の院では必要な4人に届きません。[憲法96条の反例](RoppoLean/Rules/Constitution.lean#L276)では、両院それぞれで出席者の3分の2以上が賛成しても、同じ誤りが起き得ることを示します。
@@ -52,7 +64,7 @@ lake env lean /tmp/Article715.lean
 
 | 対象 | 実装した範囲 | Lean が保証すること |
 | --- | ---: | --- |
-| [個々の条文](ARTICLES.md) | 13法令・189条の一部 | 定義した要件の下での228定理。例外、境界、反例、計算と仕様の一致 |
+| [個々の条文](ARTICLES.md) | 13法令・192条の一部 | 定義した要件の下での243定理。例外、境界、反例、計算と仕様の一致 |
 | [改正履歴](RoppoLean/Timeline.lean) | 8,999法令 | 基準日以前の収録日の最大値が、各法令の一覧に記された日付に一致すること |
 | [附則の施行期日](RoppoLean/Commencement.lean) | 定型に一致した63,981ファイル | 公布日または指定日を起点とする判定の性質と、異なる9,309日分の和暦からの算術変換 |
 | [数値の比較](RoppoLean/Threshold.lean) | 38,053か所の抽出候補 | 比較演算子と境界値の1,044組について、同じ単位の非負整数を半開区間で判定しても結果が一致すること |
@@ -71,6 +83,7 @@ lake env lean /tmp/Article715.lean
 | [憲法・国会法・国民投票法](RoppoLean/Rules/Constitution.lean) | 24 | 26 | 再議決の判定手順、各院の発議要件、票差と訂正の関係 |
 | [民法・公職選挙法](RoppoLean/Rules/Capacity.lean) | 13 | 13 | 取消しと追認の順序、遺言能力と未成年の重なり |
 | [民法の相続](RoppoLean/Rules/Inheritance.lean) | 5 | 8 | 相続人がいる場合の配分総和、代襲、全血・半血の比 |
+| [民法・商法の列挙規定](RoppoLean/Rules/ListedActs.lean) | 3 | 15 | 外国法人の登記、残余財産分割の総和、競業禁止と損害額推定 |
 | [商法・会社法](RoppoLean/Rules/Commerce.lean) | 13 | 14 | 不適合の通知、株主総会の特別決議の必要票数 |
 | [刑法・刑事訴訟法](RoppoLean/Rules/CriminalProcedure.lean) | 21 | 15 | 年齢・責任能力の条件、上訴期間の比較 |
 | [民事訴訟法](RoppoLean/Rules/CivilProcedure.lean) | 7 | 11 | 少額訴訟の通常手続への移行、末日が休日の場合 |
@@ -85,10 +98,12 @@ Lean 4.24.0 と Lake を使います。Lean の外部パッケージは不要で
 lake build
 lake build roppo
 lake env lean tests/CorpusExamples.lean
+lake env lean tests/Lists.lean
 lake env lean tests/Examples.lean
 lake env lean tests/Audit.lean
 python3 -m unittest discover -s tests -v
 python3 tools/catalog.py --check
+python3 tools/coverage.py --check
 python3 tools/check_corpus.py
 xz -dc data/corpus/*.tsv.xz | .lake/build/bin/roppo
 ```
@@ -98,6 +113,7 @@ xz -dc data/corpus/*.tsv.xz | .lake/build/bin/roppo
 ```text
 corpus OK laws=8999 D=446357 L=4535051 R=1684481 opaque=783627
 documents=446357 lines=4535051 clauses=1684481 formulas=1962955 decidedWithoutEvidence=0
+groups=166565 linked=694671 detached=6696 suggestions=11163
 ```
 
 [公理の監査](tests/Audit.lean)は、読み込んだプロジェクト内の定理が依存する公理をたどります。許容するのは Lean 標準の `propext`、`Classical.choice`、`Quot.sound` だけです。計算で証明する箇所も Lean カーネルで検証します。

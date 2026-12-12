@@ -45,7 +45,7 @@ run_cmd do
     else
       other := other + 1
   let named := rules + snapshot + calendar + bounds + other
-  unless rules ≥ 228 && snapshot == 8999 && calendar == 146 && bounds == 1044 do
+  unless rules == 243 && snapshot == 8999 && calendar == 146 && bounds == 1044 do
     throwError "定理の欠落を検出しました。条文 {rules}、施行日 {snapshot}、暦 {calendar}、比較 {bounds}"
   logInfo m!"公理監査を通過した定理は補助定理を含めて {checked} 件です。"
   logInfo m!"名前付き定理 {named} 件（Rules {rules}、Snapshot {snapshot}、Calendar {calendar}、Bounds {bounds}、その他 {other}）"

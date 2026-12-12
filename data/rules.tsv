@@ -188,3 +188,6 @@ ConstitutionV	constitution/1946/art-100.md	constitutionStartMonth,earlyPreparati
 ConstitutionV	constitution/1946/art-101.md	LowerActsAsDiet	interimWindow,interimDays,interimEnds	施行から参議院成立まで衆議院が国会の権限を行う期間
 ConstitutionV	constitution/1946/art-102.md	FirstCohort	firstCohort_iff	第一期参議院の法律に従う選定と三年任期の半数の人数条件
 ConstitutionV	constitution/1946/art-103.md	transitionEffect	transitionCases	対応する地位に在職する公務員の施行時の地位、特別法の留保と後任決定時の当然失職
+ListedActs	act/1896/089/art-037.md	requiredParticular,detailsComplete,openingCheck,explicitLimit,periodStart,opposabilityBar,formationChallenge,moveCheck,penaltyCeiling	details_iff,duration_decisive,registration_limit_iff,opposability_cutoff,foreign_start_iff,challenge_ends,no_new_filing_iff,additional_week,ceiling_breach	外国法人の登記事項・変更や仮処分の対抗制限・事務所移転の管轄特例・過料上限
+ListedActs	act/1896/089/art-688.md	dutyDone,liquidationPower,proportionalShares	all_duties_iff,power_iff,shares_conserved	組合の清算人の三職務と必要な行為の権限・出資価額に応じた残余財産の分割
+ListedActs	act/1899/048/art-023.md	covered,violation,anyViolation,presumedLoss	any_violation_iff,presumption_iff,violation_without_presumption	支配人の競業禁止四類型と無許可の第2号取引だけに適用する損害額の推定

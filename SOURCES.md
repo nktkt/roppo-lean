@@ -10,7 +10,7 @@
 
 - 衆議院の[日本国憲法](https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/shiryo/dl-constitution.htm)、[国会法](https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/shiryo/dl-dietlaw.htm)、[憲法改正手続法](https://www.shugiin.go.jp/internet/itdb_kenpou.nsf/html/kenpou/tetsuzuki.htm)
 - 厚生労働省の[労働基準法](https://www.mhlw.go.jp/web/t_doc?dataId=73022000&dataType=0)
-- 裁判所の[少額訴訟](https://www.courts.go.jp/saiban/syurui/syurui_minzi/minzi_25_02/index.html)と[民事訴訟規則](https://www.courts.go.jp/assets/080521minnsokisoku.pdf)。民事訴訟規則223条の回数を民訴法368条のモデルに使いました。補足資料の条文を189条の集計に追加していません。
+- 裁判所の[少額訴訟](https://www.courts.go.jp/saiban/syurui/syurui_minzi/minzi_25_02/index.html)と[民事訴訟規則](https://www.courts.go.jp/assets/080521minnsokisoku.pdf)。民事訴訟規則223条の回数を民訴法368条のモデルに使いました。補足資料の条文を192条の集計に追加していません。
 
 ## 判定の境界
 
@@ -40,6 +40,12 @@
 - [Norm](RoppoLean/Norm.lean) は強クリーネの三値論理を用います。確定した判定がすべての整合的な補完で保たれることを証明します。逆向きは成立しません。例えば、原子の真偽が不明なら排中律の式も不明になります。
 - [照合プログラム](tools/check_corpus.py) は各原文を復元し、blob ID と法令ごとの Git tree ID を再計算します。原文区間、親、集計、分割ファイルの展開後の SHA-256 も検査します。元の分類規則から同じ出力が得られるかは別途 `compile_corpus.py --check` で照合します。いずれも日本語の意味の正しさを保証しません。
 
+### 各号の解釈
+
+[Lists](RoppoLean/Lists.lean) は親行ごとに一つのグループを作り、直接の子だけを原文順に並べます。親を特定できない項目をまとめて一つの列挙とみなすことはありません。`Group.check` の入力は、当該グループが事案に適用できることを確認した上で選ぶ結合方法と、各子の行番号を引数に取る述語です。親のただし書、子の条件や例外の解釈は入力に含めます。グループが空か結合方法が未確認なら判定は不明です。
+
+[Enumeration](RoppoLean/Enumeration.lean) は全称・存在・全否定の三値評価を定義します。既知の事実を変えない補完によって結論が変わらないこと、一つの行で結論が決まる場合にはその行だけで同じ評価が得られることを証明します。個別の項目や文書全体の `:pending` をこの判定で書き換える処理は行いません。読み方の例は [tests/Lists.lean](tests/Lists.lean) にあります。
+
 ## ファイルの読み方
 
 | ファイル | キーと内容 |
@@ -47,6 +53,7 @@
 | [corpus/](data/corpus/) | 原文、構造、規範候補を収めた圧縮TSV |
 | [blocks.tsv](data/blocks.tsv) | 法令IDの範囲、資料・行・抽出箇所の数、展開後のSHA-256 |
 | [excluded.tsv](data/excluded.tsv) | 案内・並び順ファイルのGit blob ID |
+| [coverage.tsv](data/coverage.tsv) | 法令ID別の資料数、本則の資料数、分類候補あり・未分類の箇所、列挙内の未分類箇所、表の行数、個別モデルを作った資料数 |
 | [corpus.json](data/corpus.json) | 自動分類、未分類、条件・例外、資料種別等の件数 |
 | [laws.tsv](data/laws.tsv) | e-Gov ID、法令名、パス、Git tree ID、最新収録日、現行ラベル有無、ファイル数、生成モジュール |
 | [sources.tsv](data/sources.tsv) | 条文別モデルの参照元パスと Git blob ID |
@@ -65,6 +72,7 @@ git -C .upstream fetch --depth=1 https://github.com/lexifina/japan-law.git b4469
 python3 tools/snapshot.py .upstream --check
 python3 tools/compile_corpus.py .upstream --check --jobs 4
 python3 tools/check_corpus.py
+python3 tools/coverage.py --check
 python3 tools/catalog.py --check
 ```
 

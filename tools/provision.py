@@ -108,7 +108,7 @@ ESCAPES.update({ord('"'): '\\"', ord('\\'): '\\\\', 9: '\\t', 10: '\\n', 13: '\\
 
 
 def lean(rows):
-    print("import RoppoLean.Corpus\nimport RoppoLean.Theory\n")
+    print("import RoppoLean.Corpus\nimport RoppoLean.Lists\n")
     print("def selectedProvisions : Except String (Array RoppoLean.Corpus.Document) :=")
     sys.stdout.write('  RoppoLean.Corpus.parse "')
     for row in rows:
@@ -133,7 +133,11 @@ theorem selected_sound {ds : Array Document} (parsed : selectedProvisions = .ok 
   cases hx
   exact (assess_sound result complete).mp (hs d member)
 
+def selectedLists := selectedProvisions.map (fun ds =>
+  ds.toList.map (fun d => (d.lawId, d.file, RoppoLean.Lists.index d)))
+
 #eval selectedProvisions.map (fun ds => ds.toList.flatMap entries)
+#eval selectedLists
 ''')
 
 

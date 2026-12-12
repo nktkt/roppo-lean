@@ -4,3 +4,5 @@ data/commencement.tsv linguist-generated=true
 data/laws.tsv linguist-generated=true
 data/thresholds.tsv linguist-generated=true
 data/corpus/*.tsv.xz binary linguist-generated=true
+data/coverage.tsv linguist-generated=true
+data/excluded.tsv linguist-generated=true

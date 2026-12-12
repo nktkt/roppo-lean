@@ -28,17 +28,24 @@ jobs:
           lake build
           lake build roppo
           lake env lean -DwarningAsError=true tests/CorpusExamples.lean
+          lake env lean -DwarningAsError=true tests/Lists.lean
           lake env lean -DwarningAsError=true tests/Examples.lean
           lake env lean -DwarningAsError=true tests/Audit.lean
       - name: Verify every source blob, law directory and block digest
-        run: python3 tools/check_corpus.py
+        run: |
+          python3 tools/check_corpus.py
+          python3 tools/coverage.py --check
       - name: Evaluate all documents and check the Lean exporter
         shell: bash
         run: |
           set -eo pipefail
           actual=$(xz -dc data/corpus/*.tsv.xz | .lake/build/bin/roppo)
           echo "$actual"
-          test "$actual" = "documents=446357 lines=4535051 clauses=1684481 formulas=1962955 decidedWithoutEvidence=0"
+          expected=$(printf '%s\n' \
+            'documents=446357 lines=4535051 clauses=1684481 formulas=1962955 decidedWithoutEvidence=0' \
+            'groups=166565 linked=694671 detached=6696 suggestions=11163')
+          test "$actual" = "$expected"
+          python3 tools/provision.py 民法 --article 37 --tsv | .lake/build/bin/roppo --show | grep -F 'parent=3 items=[5, 7, 9, 11, 13, 15] suggestion=some (RoppoLean.Enumeration.Reading.allOf)'
           python3 tools/provision.py 民法 --article 715 --lean > "$RUNNER_TEMP/Example.lean"
           lake env lean -DwarningAsError=true "$RUNNER_TEMP/Example.lean"
       - name: Reproduce all generated data from pinned Git objects

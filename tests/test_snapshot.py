@@ -102,7 +102,7 @@ class Integrity(unittest.TestCase):
         paths = {r["path"] for r in table("laws")}
         self.assertEqual(len({r["path"] for r in rules}), len(rules))
         self.assertTrue(all(r["path"].rsplit("/",1)[0] in paths for r in rules))
-        self.assertEqual(len(rules), 189)
+        self.assertEqual(len(rules), 192)
         self.assertEqual({r["path"] for r in rules if r["path"].startswith("constitution/")},
                          {f"constitution/1946/art-{i:03d}.md" for i in range(1,104)})
         sources = list(table("sources"))

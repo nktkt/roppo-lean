@@ -15,3 +15,5 @@ import RoppoLean.Rules.ConstitutionIV
 import RoppoLean.Rules.ConstitutionV
 import RoppoLean.Corpus
 import RoppoLean.Theory
+import RoppoLean.Lists
+import RoppoLean.Rules.ListedActs

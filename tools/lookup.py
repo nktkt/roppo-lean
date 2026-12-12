@@ -48,6 +48,9 @@ def main():
     print(AS_OF, "以前の最新収録施行日", law["latest"], f"RoppoLean.Snapshot.latest_{key}")
     if law["has_current"] != "1":
         print("注意  CurrentEnforced ラベルなし。現行性は未確認。")
+    count = next(r for r in table("coverage") if r["law_id"] == key)
+    print(f"法令全体の規範候補 {count['recognized']} 件。未分類 {count['opaque']} 件"
+          f"（うち列挙項目 {count['opaque_items']} 件）。表は {count['table_lines']} 行。")
     matched = [r for r in table("rules") if r["path"].startswith(directory + "/")
                and (not args.article or r["path"] == directory + "/" + args.article)]
     print(f"条文ごとに記述した部分モデル {len(matched)} 条。条全体の証明済み認定は行いません。")
