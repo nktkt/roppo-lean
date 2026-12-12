@@ -1,0 +1,48 @@
+# 出典、検証範囲、再現手順
+
+## 原文と派生データ
+
+出典は [e-Gov 法令検索](https://laws.e-gov.go.jp/)（デジタル庁）、[公共データ利用規約第1.0版](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0) です。Lexifina が分割し履歴化した日本語本文を Roppo Lean で抜粋・集計・形式化しました。政府やデジタル庁による公式な解釈ではありません。
+
+参照元は [lexifina/japan-law](https://github.com/lexifina/japan-law/tree/b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d) のコミット `b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d` です。[上流の利用条件](https://github.com/lexifina/japan-law/blob/b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d/LICENSE) によると、Lexifina の表・履歴・ツール等は CC0 1.0 です。上流の条件と本プロジェクト固有のコードは区別してください。
+
+以下の一次資料等も、各モジュールの対象を定めるために参照しました。
+
+- 衆議院の[日本国憲法](https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/shiryo/dl-constitution.htm)、[国会法](https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/shiryo/dl-dietlaw.htm)、[憲法改正手続法](https://www.shugiin.go.jp/internet/itdb_kenpou.nsf/html/kenpou/tetsuzuki.htm)
+- 厚生労働省の[労働基準法](https://www.mhlw.go.jp/web/t_doc?dataId=73022000&dataType=0)
+- 裁判所の[少額訴訟](https://www.courts.go.jp/saiban/syurui/syurui_minzi/minzi_25_02/index.html)と[民事訴訟規則](https://www.courts.go.jp/assets/080521minnsokisoku.pdf)。民事訴訟規則223条の回数を民訴法368条のモデルに使いました。補足資料の条文を100条の集計に追加していません。
+
+## 判定の境界
+
+1. **条文ごとのモデル**　[対応表](data/rules.tsv) に、該当箇所、定義名、定理名と扱った範囲を記録しました。法令の文章と Lean の定義があらゆる事例で対応するという保証はありません。法律専門家による網羅的な校閲は未実施です。契約の内容、実際の親族関係、故意、詐術、日数の起算、休日などは、各定義が明記した範囲で外部入力です。
+2. **施行日**　上流の `data/laws.json` に載る9,004件から終了済み5件を除き、`data/paths.json` と実際の Git ツリーの対応を確認しました。現存する8,999フォルダのうち、8,998件に `CurrentEnforced` のラベルがあります。[復興特別所得税に関する政令](https://github.com/lexifina/japan-law/tree/b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d/cabinet-order/2012/016)（424CO0000000016）にはその印がありません。2026年5月25日は収録日を比較した結果であり、当該政令の現行性は未確認です。
+3. **履歴の選択**　`data/revisions.json` の基準日以前49,097行と基準日より後の1,321行を使います。各 `latest_法令ID` は上流一覧の `last_in_force` が収録日集合の要素で、基準日以下で、その範囲で最大であることを証明します。履歴の欠落や同日内での改正順、特定の事案への経過措置は扱いません。初回の収録以前は `none` を返します。
+4. **附則**　160,973ファイルのうち、見出しと単一の無条件の施行文から成るものだけを対象にしました。63,981件の一致は7,060フォルダにまたがり、内容が同じものをまとめると36,286個の Git blob です。改正法の附則の起点は改正法に属し、親フォルダの法令全体の施行日には置き換えません。指定日38,590件、公布日25,391件で、公布日が本文にない1,550件は変数のまま残しました。和暦の元号境界をまたぐ将来日表記など、厳格な暦日検査に通らないものは [除外した blob 一覧](data/summary.json) に残します。暦の妥当性と漢数字の読取りは Python 側、変換式と起点の性質は Lean 側の検証です。
+5. **数値表現**　本則の `art-*.md` 242,682ファイルと `main.md` 1,202ファイルを走査します。枝番・範囲・削除条文があるため、ファイル数と有効な条文数は一致しません。数量の抽出は表層形に基づき、誤検出と見落としがあり得ます。上位節の否定や例外を推定せず、一つの比較だけを扱います。例えば整数時間の「6時間を超える」と「7時間以上」は一致しますが、分まで扱う場合の下限は361分です。分の値を整数時間に切り捨てて判定する使い方はできません。
+6. **証明の境界**　Lean は形式化した前提からの帰結を検証します。日本語の翻訳、データ生成、Git の取得、外部入力の妥当性は別の作業です。手作業で定義した規則が全条文の権利・義務・例外を覆う法令は、現時点では認定していません。
+
+## ファイルの読み方
+
+| ファイル | キーと内容 |
+| --- | --- |
+| [laws.tsv](data/laws.tsv) | e-Gov ID、法令名、パス、Git tree ID、最新収録日、現行ラベル有無、ファイル数、生成モジュール |
+| [sources.tsv](data/sources.tsv) | 条文別モデルの参照元パスと Git blob ID |
+| [rules.tsv](data/rules.tsv) | モジュール、参照元、定義、定理、扱った要件 |
+| [commencement.tsv](data/commencement.tsv) | 親法令ID、附則パス、法令種別、起点の種類、日付、Lean の日付グループ、blob ID。空欄は未確定 |
+| [thresholds.tsv](data/thresholds.tsv) | 法令ID、相対ファイル名、原文の1始まりの行・文字位置、漢数字、単位、演算子、整数。Unicode コードポイントで数えます |
+| [summary.json](data/summary.json) | 全体の内訳と除外記録 |
+
+## 元データからの再現
+
+全体の再現に Git と Python 3.10 以降を使います。上流リポジトリのプログラムは実行しません。固定コミットを取得し、チェックアウトせずに Git オブジェクトから読みます。
+
+```sh
+git init -q .upstream
+git -C .upstream fetch --depth=1 https://github.com/lexifina/japan-law.git b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d
+python3 tools/snapshot.py .upstream --check
+python3 tools/catalog.py --check
+```
+
+`--check` は生成物をバイト単位で比較します。再生成するときだけ外します。通常のビルドは上流への接続を必要としません。
+
+新たな条文を扱うときは、適用要件・効果・例外・時点・外部入力を整理し、モデルと反例や境界例を `RoppoLean/Rules/` に加えます。対応表と参照元の更新後にテストの対象件数も更新します。モデルを追加しただけの条文や、解釈上の争点を残す条文を丸ごと証明済みと扱わないでください。

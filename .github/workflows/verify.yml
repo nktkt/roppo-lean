@@ -1,0 +1,36 @@
+name: Verify Lean and source index
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LEAN_NUM_THREADS: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check manifest and source links
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 tools/catalog.py --check
+      - name: Install Lean 4.24.0
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.24.0/lean-4.24.0-linux.tar.zst
+          echo 'b14f5e5159219dd1a1956c3b806813319f5e94ccd5bdfd56f54520609a5bb5ec  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.24.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Build and audit
+        run: |
+          lake build
+          lake env lean -DwarningAsError=true tests/Examples.lean
+          lake env lean -DwarningAsError=true tests/Audit.lean
+      - name: Reproduce all generated data from pinned Git objects
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git init -q .upstream
+          git -C .upstream fetch --depth=1 https://github.com/lexifina/japan-law.git b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d
+          python3 tools/snapshot.py .upstream --check
