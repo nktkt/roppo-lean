@@ -1,4 +1,4 @@
-name: Verify Lean and source index
+name: Verify Lean and the full legal corpus
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -26,11 +26,25 @@ jobs:
       - name: Build and audit
         run: |
           lake build
+          lake build roppo
+          lake env lean -DwarningAsError=true tests/CorpusExamples.lean
           lake env lean -DwarningAsError=true tests/Examples.lean
           lake env lean -DwarningAsError=true tests/Audit.lean
+      - name: Verify every source blob, law directory and block digest
+        run: python3 tools/check_corpus.py
+      - name: Evaluate all documents and check the Lean exporter
+        shell: bash
+        run: |
+          set -eo pipefail
+          actual=$(xz -dc data/corpus/*.tsv.xz | .lake/build/bin/roppo)
+          echo "$actual"
+          test "$actual" = "documents=446357 lines=4535051 clauses=1684481 formulas=1962955 decidedWithoutEvidence=0"
+          python3 tools/provision.py 民法 --article 715 --lean > "$RUNNER_TEMP/Example.lean"
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/Example.lean"
       - name: Reproduce all generated data from pinned Git objects
         if: github.event_name == 'workflow_dispatch'
         run: |
           git init -q .upstream
           git -C .upstream fetch --depth=1 https://github.com/lexifina/japan-law.git b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d
           python3 tools/snapshot.py .upstream --check
+          python3 tools/compile_corpus.py .upstream --check --jobs 3

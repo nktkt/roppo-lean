@@ -1,0 +1,95 @@
+{
+  "clauses_by_kind": {
+    "appendix": 75374,
+    "article": 1169444,
+    "main": 6463,
+    "other": 6966,
+    "preamble": 273,
+    "supplement": 425961
+  },
+  "commit": "b4469f0c4b0a0aaf4b60d7bb9ce1b40783d3b02d",
+  "document_status": {
+    "mixed": 110471,
+    "opaque_only": 43062,
+    "structure_only": 17406,
+    "tagged": 275418
+  },
+  "documents": {
+    "appendix": 23367,
+    "article": 242682,
+    "main": 1202,
+    "other": 18079,
+    "preamble": 54,
+    "supplement": 160973
+  },
+  "features": {
+    "condition": 370251,
+    "exception": 14096,
+    "topic": 702686
+  },
+  "flags": {
+    "all-of": 8,
+    "any-of": 1483,
+    "case": 14356,
+    "enumeration": 9019,
+    "exception": 14096,
+    "implicit": 784447,
+    "item": 715548,
+    "override": 30098,
+    "previous": 14096,
+    "proviso": 59336,
+    "qualification": 140724,
+    "reference": 831257,
+    "review-proviso": 45236,
+    "unbalanced": 4330,
+    "unresolved": 779297
+  },
+  "format": 1,
+  "lines": {
+    "article": 380126,
+    "blank": 2044370,
+    "caption": 392090,
+    "deleted": 3761,
+    "heading": 191516,
+    "item": 701367,
+    "meta": 49056,
+    "paragraph": 459673,
+    "table": 278474,
+    "text": 34618
+  },
+  "main_status": {
+    "mixed": 88892,
+    "opaque_only": 11796,
+    "structure_only": 3571,
+    "tagged": 139625
+  },
+  "modes": {
+    "apply": 93042,
+    "ban": 11903,
+    "commencement": 179904,
+    "declaration": 252230,
+    "deem": 32250,
+    "definition": 19006,
+    "delegation": 21835,
+    "duty": 155137,
+    "effort": 6679,
+    "exclusion": 29570,
+    "opaque": 783627,
+    "permission": 60792,
+    "power": 27689,
+    "repeal": 2891,
+    "right": 215,
+    "sanction": 7711
+  },
+  "opaque_by_kind": {
+    "appendix": 68816,
+    "article": 623860,
+    "main": 4808,
+    "other": 6966,
+    "preamble": 198,
+    "supplement": 78979
+  },
+  "total_clauses": 1684481,
+  "total_documents": 446357,
+  "total_lines": 4535051
+}

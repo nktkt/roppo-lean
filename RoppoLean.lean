@@ -7,3 +7,11 @@ import RoppoLean.Rules.Inheritance
 import RoppoLean.Rules.Interest
 import RoppoLean.Rules.Labor
 import RoppoLean.Snapshot
+import RoppoLean.Norm
+import RoppoLean.Rules.ConstitutionI
+import RoppoLean.Rules.ConstitutionII
+import RoppoLean.Rules.ConstitutionIII
+import RoppoLean.Rules.ConstitutionIV
+import RoppoLean.Rules.ConstitutionV
+import RoppoLean.Corpus
+import RoppoLean.Theory

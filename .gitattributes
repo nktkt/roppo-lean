@@ -3,3 +3,4 @@ RoppoLean/Generated/*.lean linguist-generated=true
 data/commencement.tsv linguist-generated=true
 data/laws.tsv linguist-generated=true
 data/thresholds.tsv linguist-generated=true
+data/corpus/*.tsv.xz binary linguist-generated=true
